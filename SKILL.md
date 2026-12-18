@@ -26,6 +26,7 @@ Located in this skill's `scripts/` directory:
 
 - `scripts/fetch_transcript.py` — fetches metadata, chapters, and a cleaned compact timestamped transcript (`--skip-download`).
 - `scripts/capture_frames.py` — captures HD keyframes in parallel via `yt-dlp` + `ffmpeg` (direct seek with `--download-sections` fallback).
+- `scripts/render_html.py` — compiles the Markdown report and local images into a single-file editorial HTML document with Base64-embedded images.
 
 ## Language & Style
 
@@ -71,10 +72,10 @@ python3 "<skill_dir>/scripts/capture_frames.py" "<YOUTUBE_URL>" \
 
 1. **Visual review**: Inspect all captured frames in `assets/` using your multimodal file/image viewing tool (batching 5–6 images per turn when supported). Extract on-screen text, metrics, labels, and code to enrich the report and correct ASR proper-noun errors.
 2. **Prune & refine**: Drop or re-capture blurry frames, transitions, occluded visuals, incomplete animated slides, or pure talking heads (adjust ±2s, or shift near slide end for progressive reveals). Re-inspect replaced frames and delete unused files from `assets/`.
-3. **Output folder**: Create a folder named after the **video's original title** (replacing only filesystem-illegal characters like `/` or `:` with `-`) in the user-specified location or current working directory. Place `report.md` and `assets/` inside it and reference images with relative `./assets/...` paths.
+3. **Output folder & naming**: Create a folder named after the **video's original title** (replacing only filesystem-illegal characters like `/` or `:` with `-`) in the user-specified location or current working directory. Place `<Original Video Title>.md`, `<Original Video Title>.html`, and `assets/` inside it, referencing images in Markdown with relative `./assets/...` paths.
 4. **Report structure**:
    - Title and metadata block (original title, channel, duration, upload date, video URL)
-   - Executive Summary / TL;DR (3–5 concise takeaways)
+   - Executive Summary / TL;DR (3–5 concise takeaways; include `TL;DR` or `Summary` in the heading so HTML renders it as a summary block)
    - Logically organized sections synthesizing narration with verified on-screen details
    - Embedded images with caption and clickable YouTube timestamp link:
      ```markdown
@@ -83,7 +84,11 @@ python3 "<skill_dir>/scripts/capture_frames.py" "<YOUTUBE_URL>" \
      ```
    - Key Timeline Table with `[▶ MM:SS](https://youtu.be/<VIDEO_ID>?t=<sec>)` links
    - Actionable Takeaways / Next Steps
-5. **Final check**: Verify all embedded `./assets/...` links exist and were visually inspected, confirm natural phrasing throughout, and remove `<scratch_dir>`.
+5. **Render single-file HTML & final check**:
+   ```bash
+   python3 "<skill_dir>/scripts/render_html.py" "<report_dir>/<Original Video Title>.md"
+   ```
+   This writes `<Original Video Title>.html` alongside the Markdown file with all images embedded, sticky TOC, lightbox zoom, and print styles. Verify all embedded links exist and were visually inspected, confirm natural phrasing throughout, and remove `<scratch_dir>`.
 
 ## Troubleshooting
 

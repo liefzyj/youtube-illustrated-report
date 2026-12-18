@@ -2,7 +2,7 @@
 
 Agent Skill and zero-dependency Python CLI toolchain for turning YouTube videos into illustrated Markdown reports: **fetch transcripts and chapters with zero video download -> select key visual timestamps -> capture HD keyframes in parallel without downloading the full video -> visually inspect every frame -> write a clean, idiomatic report**.
 
-Output language follows the user's explicit request or defaults to the current conversation language, using natural idiomatic phrasing rather than literal translation. Reports are saved inside a folder named after the video's original title (`report.md` + `assets/`).
+Output language follows the user's explicit request or defaults to the current conversation language, using natural idiomatic phrasing rather than literal translation. Reports are saved inside a folder named after the video's original title containing `<Original Video Title>.md`, a portable single-file `<Original Video Title>.html` (with all images embedded), and `assets/`.
 
 ---
 
@@ -12,6 +12,7 @@ Output language follows the user's explicit request or defaults to the current c
 - `scripts/_common.py` — Shared helpers (binary lookup, timestamp parsing/formatting, `yt-dlp` base options, `ffprobe` validation)
 - `scripts/fetch_transcript.py` — Fetches metadata, chapters, and cleaned compact timestamped transcripts (`--skip-download`)
 - `scripts/capture_frames.py` — Parallel HD keyframe capture via `yt-dlp` + `ffmpeg` (direct seek with `--download-sections` fallback)
+- `scripts/render_html.py` — Compiles the Markdown report and `./assets/` into a single-file editorial HTML document (Base64 images, sticky TOC, lightbox zoom, adaptive light/dark theme, print styles)
 - `sync-skills.sh` — Installs/syncs `SKILL.md`, `LICENSE`, and `scripts/` to agent skill directories and validates frontmatters
 - `LICENSE` — MIT License
 
@@ -85,7 +86,17 @@ Key behavior:
 - Retries transient HTTP 403/network errors and falls back to `yt-dlp --download-sections "*<t-2>-<t+2>"` if direct seek fails (`--method sections` forces slice mode).
 - Validates every captured image with `ffprobe` and outputs full frame metadata JSON to stdout (and `frames_manifest.json` unless `--no-manifest` is passed).
 
-### 4.3 Network & Auth Fallback Options
+### 4.3 Render Single-File Editorial HTML
+
+```bash
+python3 ./scripts/render_html.py "./<Original Video Title>/<Original Video Title>.md"
+```
+
+Key behavior:
+- Writes `<Original Video Title>.html` next to the Markdown file (override with `-o`).
+- Deterministically maps standard Markdown blocks (title, metadata blockquote, `TL;DR`/`Summary` section, headings, callouts, figure + italic caption, timestamp links, tables, lists, code blocks) into a clean publication-style single HTML file with Base64-embedded images, sticky TOC, click-to-zoom `<dialog>` lightbox, system light/dark mode, and print/PDF styling.
+
+### 4.4 Network & Auth Fallback Options
 
 Both scripts run login-free by default (automatically using system routes or proxy environment variables, with built-in `youtube:player_client=web_embedded` fallback when datacenter proxy IPs trigger YouTube bot-checks):
 

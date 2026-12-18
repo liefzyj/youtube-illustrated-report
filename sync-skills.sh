@@ -45,7 +45,7 @@ for root in "${ROOTS[@]}"; do
     --exclude '*.pyc' \
     --exclude '.DS_Store' \
     "$DIR/scripts/" "$dest/scripts/"
-  chmod +x "$dest/scripts/fetch_transcript.py" "$dest/scripts/capture_frames.py"
+  chmod +x "$dest/scripts/fetch_transcript.py" "$dest/scripts/capture_frames.py" "$dest/scripts/render_html.py"
   echo "Synced $dest"
 done
 
